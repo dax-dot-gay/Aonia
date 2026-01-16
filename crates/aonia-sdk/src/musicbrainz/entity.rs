@@ -64,6 +64,20 @@ pub struct BrowseResult<E> {
     pub entities: Vec<Entity<E>>,
 }
 
+pub trait DynamicEntity {
+    fn kind() -> EntityKind;
+    fn self_kind(&self) -> EntityKind {
+        Self::kind()
+    }
+}
+
+#[async_trait::async_trait]
+pub trait ExecutableQuery {
+    type Result;
+
+    async fn run(self) -> crate::Result<Self::Result>;
+}
+
 macro_rules! entities {
     {$entity:path = $kind:ident} => {
         impl Entity<$entity> {
@@ -115,17 +129,20 @@ macro_rules! entities {
             }
         }
 
-        impl From<entity::BrowseResult<$entity>> for BrowseResult<$entity> {
-            fn from(value: entity::BrowseResult<$entity>) -> Self {
-                let entity::BrowseResult::<$entity> {count, offset, entities} = value;
-                Self {
-                    count,
-                    offset,
-                    entities: entities.into_iter().map(|e| e.into()).collect()
-                }
+        impl DynamicEntity for $entity {
+            fn kind() -> EntityKind {
+                EntityKind::$kind
             }
         }
+    };
+    {$entity:path = $kind:ident, $($entities:path = $kinds:ident),+} => {
+        entities!{$entity = $kind}
+        entities!{$($entities = $kinds),+}
+    }
+}
 
+macro_rules! searchable {
+    {$entity:path} => {
         impl From<search::SearchResult<$entity>> for SearchResult<$entity> {
             fn from(value: search::SearchResult<$entity>) -> Self {
                 let search::SearchResult::<$entity> {created, count, offset, entities} = value;
@@ -137,11 +154,62 @@ macro_rules! entities {
                 }
             }
         }
+
+        #[async_trait::async_trait]
+        impl ExecutableQuery for musicbrainz_rs::SearchQuery<$entity> {
+            type Result = SearchResult<$entity>;
+            async fn run(mut self) -> crate::Result<Self::Result> {
+                Ok(self.execute_with_client(&crate::MUSICBRAINZ_GLOBAL_CLIENT.inner()).await?.into())
+            }
+        }
     };
-    {$entity:path = $kind:ident, $($entities:path = $kinds:ident),+} => {
-        entities!{$entity = $kind}
-        entities!{$($entities = $kinds),+}
-    }
+    {$entity:path, $($entities:path),+} => {
+        searchable!{$entity}
+        searchable!{$($entities),+}
+    };
+}
+
+macro_rules! browsable {
+    {$entity:path} => {
+        impl From<entity::BrowseResult<$entity>> for BrowseResult<$entity> {
+            fn from(value: entity::BrowseResult<$entity>) -> Self {
+                let entity::BrowseResult::<$entity> {count, offset, entities} = value;
+                Self {
+                    count,
+                    offset,
+                    entities: entities.into_iter().map(|e| e.into()).collect()
+                }
+            }
+        }
+
+        #[async_trait::async_trait]
+        impl ExecutableQuery for musicbrainz_rs::BrowseQuery<$entity> {
+            type Result = BrowseResult<$entity>;
+            async fn run(mut self) -> crate::Result<Self::Result> {
+                Ok(self.execute_with_client(&crate::MUSICBRAINZ_GLOBAL_CLIENT.inner()).await?.into())
+            }
+        }
+    };
+    {$entity:path, $($entities:path),+} => {
+        browsable!{$entity}
+        browsable!{$($entities),+}
+    };
+}
+
+macro_rules! fetchable {
+    {$entity:path} => {
+        #[async_trait::async_trait]
+        impl ExecutableQuery for musicbrainz_rs::FetchQuery<$entity> {
+            type Result = Entity<$entity>;
+            async fn run(mut self) -> crate::Result<Self::Result> {
+                Ok(self.execute_with_client(&crate::MUSICBRAINZ_GLOBAL_CLIENT.inner()).await?.into())
+            }
+        }
+    };
+    {$entity:path, $($entities:path),+} => {
+        fetchable!{$entity}
+        fetchable!{$($entities),+}
+    };
 }
 
 entities! {
@@ -169,4 +237,49 @@ entities! {
     tag::Tag = Tag,
     url::Url = Url,
     work::Work = Work
+}
+
+browsable!{
+    area::Area,
+    artist::Artist,
+    event::Event,
+    instrument::Instrument,
+    label::Label,
+    place::Place,
+    recording::Recording,
+    release::Release,
+    release_group::ReleaseGroup,
+    series::Series,
+    work::Work
+}
+
+searchable!{
+    annotation::Annotation,
+    area::Area,
+    artist::Artist,
+    cdstub::CDStub,
+    event::Event,
+    instrument::Instrument,
+    label::Label,
+    recording::Recording,
+    release::Release,
+    release_group::ReleaseGroup,
+    series::Series,
+    work::Work
+}
+
+fetchable! {
+    area::Area,
+    artist::Artist,
+    discid::Discid,
+    event::Event,
+    instrument::Instrument,
+    label::Label,
+    place::Place,
+    recording::Recording,
+    release::Release,
+    release_group::ReleaseGroup,
+    series::Series,
+    url::Url,
+    work::Work
 }

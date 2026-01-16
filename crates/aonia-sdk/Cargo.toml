@@ -5,9 +5,12 @@ edition = "2024"
 
 [dependencies]
 anyhow = { workspace = true }
+async-trait = "0.1.89"
 chrono = { workspace = true, features = ["serde"] }
+clap = { version = "4.5.54", features = ["cargo", "derive", "string", "env"] }
 futures = { workspace = true }
 musicbrainz_rs = { workspace = true, features = ["rustls"] }
+parking_lot = { version = "0.12.5", features = ["arc_lock", "serde", "send_guard"] }
 reqwest = { workspace = true, features = [
   "cookies",
   "json",
