@@ -1,0 +1,22 @@
+[workspace]
+resolver = "3"
+members = ["crates/aonia", "crates/aonia-sdk"]
+
+[workspace.dependencies]
+aonia-sdk = { path = "./crates/aonia-sdk", version = "*" }
+serde = "1"
+serde_json = "1"
+tauri = "2"
+tauri-build = "2"
+tauri-plugin-opener = "2"
+anyhow = "1.0.100"
+futures = "0.3.31"
+musicbrainz_rs = "0.12.0"
+reqwest = "0.13.1"
+specta = "=2.0.0-rc.22"
+specta-typescript = "0.0.9"
+tauri-specta = "=2.0.0-rc.21"
+thiserror = "2.0.17"
+tokio = "1.49.0"
+chrono = "0.4.43"
+uuid = "1.19.0"

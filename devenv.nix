@@ -9,6 +9,8 @@
         pkgs.git
         pkgs.nixgl.auto.nixGLDefault
         pkgs.webkitgtk_4_1
+        pkgs.cargo-autoinherit
+        pkgs.openssl
     ];
 
     overlays = [

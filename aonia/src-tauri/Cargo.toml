@@ -1,25 +1,49 @@
 [package]
 name = "aonia"
 version = "0.1.0"
-description = "A Tauri App"
-authors = ["you"]
 edition = "2021"
+description = "A Tauri App"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [lib]
+crate-type = ["cdylib", "rlib", "staticlib"]
 # The `_lib` suffix may seem redundant but it is necessary
 # to make the lib name unique and wouldn't conflict with the bin name.
 # This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
 name = "aonia_lib"
-crate-type = ["staticlib", "cdylib", "rlib"]
-
-[build-dependencies]
-tauri-build = { version = "2", features = [] }
 
 [dependencies]
-tauri = { version = "2", features = [] }
-tauri-plugin-opener = "2"
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+anyhow = { workspace = true }
+chrono = { workspace = true, features = ["serde"] }
+futures = { workspace = true }
+musicbrainz_rs = { workspace = true, features = ["rustls"] }
+reqwest = { workspace = true, features = [
+  "cookies",
+  "json",
+  "query",
+  "rustls",
+  "stream"
+] }
+serde = { workspace = true, features = ["derive"] }
+serde_json.workspace = true
+specta = { workspace = true, features = [
+  "chrono",
+  "derive",
+  "export",
+  "function",
+  "serde",
+  "serde_json",
+  "tokio",
+  "uuid"
+] }
+specta-typescript = { workspace = true }
+tauri = { workspace = true }
+tauri-plugin-opener = { workspace = true }
+tauri-specta = { workspace = true, features = ["derive", "typescript"] }
+thiserror = { workspace = true }
+tokio = { workspace = true, features = ["full"] }
+uuid = { workspace = true, features = ["fast-rng", "serde", "v4"] }
 
+[build-dependencies]
+tauri-build = { workspace = true, features = [] }

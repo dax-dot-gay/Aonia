@@ -1,0 +1,35 @@
+[package]
+name = "aonia-sdk"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = { workspace = true }
+chrono = { workspace = true, features = ["serde"] }
+futures = { workspace = true }
+musicbrainz_rs = { workspace = true, features = ["rustls"] }
+reqwest = { workspace = true, features = [
+  "cookies",
+  "json",
+  "query",
+  "rustls",
+  "stream"
+] }
+serde = { workspace = true, features = ["derive"] }
+serde_json.workspace = true
+specta = { workspace = true, features = [
+  "chrono",
+  "derive",
+  "export",
+  "function",
+  "serde",
+  "serde_json",
+  "tokio",
+  "uuid"
+] }
+specta-typescript = { workspace = true }
+tauri = { workspace = true }
+tauri-specta = { workspace = true, features = ["derive", "typescript"] }
+thiserror = { workspace = true }
+tokio = { workspace = true, features = ["full"] }
+uuid = { workspace = true, features = ["fast-rng", "serde", "v4"] }
